@@ -1,0 +1,38 @@
+@* A labelled control with its hint and errors, wired for screen readers: the control takes Id, and its aria-describedby is DescribedBy. *@
+<div class="cv-field @Class">
+    <label for="@Id">@Label@if (Required) {<span aria-hidden="true"> *</span>}</label>
+    @ChildContent
+    @if (Hint is not null)
+    {
+        <span id="@($"{Id}-hint")" class="cv-field__hint">@Hint</span>
+    }
+    @foreach (var (error, i) in Errors.Select((e, i) => (e, i)))
+    {
+        <span id="@($"{Id}-error{(i == 0 ? "" : i.ToString(CultureInfo.InvariantCulture))}")" class="cv-field__error" role="alert">@error</span>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Id { get; set; } = "";
+
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    [Parameter] public string? Hint { get; set; }
+
+    [Parameter] public IReadOnlyList<string> Errors { get; set; } = [];
+
+    [Parameter] public bool Required { get; set; }
+
+    [Parameter] public string? Class { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    /// <summary>The ids for the control's <c>aria-describedby</c>, or null when there is no hint or error.</summary>
+    public static string? DescribedBy(string id, string? hint, IReadOnlyList<string> errors)
+    {
+        var ids = new List<string>();
+        if (hint is not null) ids.Add($"{id}-hint");
+        for (var i = 0; i < errors.Count; i++) ids.Add($"{id}-error{(i == 0 ? "" : i.ToString(CultureInfo.InvariantCulture))}");
+        return ids.Count == 0 ? null : string.Join(' ', ids);
+    }
+}

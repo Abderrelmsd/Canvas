@@ -1,0 +1,18 @@
+@* Decorative by default; pass Label to make the icon meaningful to screen readers. *@
+<svg class="cv-icon @Class" viewBox="0 0 24 24" width="@Size" height="@Size" aria-hidden="@(Label is null ? "true" : null)"
+     role="@(Label is null ? null : "img")" aria-label="@Label" focusable="false">
+    @foreach (var path in IconSet.Get(Name))
+    {
+        <path d="@path" />
+    }
+</svg>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = IconSet.Fallback;
+
+    [Parameter] public int Size { get; set; } = 20;
+
+    [Parameter] public string? Label { get; set; }
+
+    [Parameter] public string? Class { get; set; }
+}

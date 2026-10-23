@@ -1,0 +1,12 @@
+@* Negative alerts interrupt (role="alert"); the others are announced politely (role="status"). *@
+<div class="cv-alert @(Tone == Tone.Negative ? null : $"cv-alert--{Tone.ToString().ToLowerInvariant()}") @Class" role="@(Tone == Tone.Negative ? "alert" : "status")">
+    @ChildContent
+</div>
+
+@code {
+    [Parameter] public Tone Tone { get; set; } = Tone.Info;
+
+    [Parameter] public string? Class { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

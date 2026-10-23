@@ -1,0 +1,102 @@
+@* A form built from field definitions (custom fields): one labelled input per type, values as a JSON object. *@
+<fieldset class="cv-dynamic-form">
+    @if (Legend is not null)
+    {
+        <legend>@Legend</legend>
+    }
+    @foreach (var field in Fields.Where(f => !f.Hidden).OrderBy(f => f.SortOrder))
+    {
+        var id = $"{IdPrefix}-{field.Key}";
+        var errors = Errors.TryGetValue($"{ErrorPrefix}{field.Key}", out var messages) ? messages : [];
+        var describedBy = Field.DescribedBy(id, field.Hint, errors);
+        <Field Id="@id" Label="@field.Label(Culture)" Hint="@field.Hint" Errors="@errors" Required="@field.Required">
+            @switch (field.Type)
+            {
+                case "YesNo":
+                    <input id="@id" type="checkbox" checked="@(Values[field.Key]?.GetValue<bool>() == true)" disabled="@field.ReadOnly"
+                           @onchange="e => Set(field.Key, JsonValue.Create(e.Value is true))" aria-invalid="@(errors.Length > 0 ? "true" : null)" aria-describedby="@describedBy" />
+                    break;
+                case "Choice":
+                    <select id="@id" class="cv-select" value="@Text(field.Key)" @onchange="e => SetText(field.Key, e.Value?.ToString())" disabled="@field.ReadOnly"
+                            required="@field.Required" aria-invalid="@(errors.Length > 0 ? "true" : null)" aria-describedby="@describedBy">
+                        <option value=""></option>
+                        @foreach (var choice in field.Choices)
+                        {
+                            <option value="@choice">@choice</option>
+                        }
+                    </select>
+                    break;
+                default:
+                    <input id="@id" class="cv-input" type="@InputType(field.Type)" inputmode="@InputMode(field.Type)" value="@Text(field.Key)" readonly="@field.ReadOnly"
+                           @onchange="e => SetText(field.Key, e.Value?.ToString(), field.Type)" required="@field.Required"
+                           aria-invalid="@(errors.Length > 0 ? "true" : null)" aria-describedby="@describedBy" />
+                    break;
+            }
+        </Field>
+    }
+</fieldset>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<FormField> Fields { get; set; } = [];
+
+    /// <summary>Values as a JSON object; updated in place and reported through <see cref="ValuesChanged"/>.</summary>
+    [Parameter] public JsonObject Values { get; set; } = [];
+
+    [Parameter] public EventCallback<JsonObject> ValuesChanged { get; set; }
+
+    /// <summary>Errors by key: <see cref="ErrorPrefix"/> + the field's key (as an API's validation errors name them).</summary>
+    [Parameter] public IReadOnlyDictionary<string, string[]> Errors { get; set; } = new Dictionary<string, string[]>();
+
+    [Parameter] public string ErrorPrefix { get; set; } = "customFields.";
+
+    [Parameter] public string IdPrefix { get; set; } = "cf";
+
+    [Parameter] public string? Legend { get; set; }
+
+    /// <summary>The culture for labels; defaults to the current UI culture.</summary>
+    [Parameter] public string? CultureName { get; set; }
+
+    private string Culture => CultureName ?? CultureInfo.CurrentUICulture.Name;
+
+    private string? Text(string key) => Values[key] switch
+    {
+        null => null,
+        JsonValue value when value.TryGetValue<string>(out var s) => s,
+        var node => node.ToJsonString(),
+    };
+
+    private Task SetText(string key, string? text, string type = "Text")
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            Values.Remove(key);
+            return ValuesChanged.InvokeAsync(Values);
+        }
+
+        // Whole numbers go as numbers, decimals as strings (kept exact), everything else as text.
+        JsonNode value = type == "Number" && long.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var number)
+            ? JsonValue.Create(number)
+            : JsonValue.Create(type == "Decimal" ? text.Replace(',', '.') : text);
+        return Set(key, value);
+    }
+
+    private Task Set(string key, JsonNode value)
+    {
+        Values[key] = value;
+        return ValuesChanged.InvokeAsync(Values);
+    }
+
+    private static string InputType(string type) => type switch
+    {
+        "Date" => "date",
+        "Number" => "number",
+        _ => "text",
+    };
+
+    private static string? InputMode(string type) => type switch
+    {
+        "Decimal" => "decimal",
+        "Number" => "numeric",
+        _ => null,
+    };
+}

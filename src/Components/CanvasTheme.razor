@@ -1,0 +1,14 @@
+@* Overrides design tokens (a tenant's brand colour, say) for the page. Only known tokens and safe values are written. *@
+@if (Css is { Length: > 0 } css)
+{
+    <style>@((MarkupString)css)</style>
+}
+
+@code {
+    /// <summary>Token name (without the leading dashes) → value, e.g. <c>brand</c> → <c>#7a2e8c</c>.</summary>
+    [Parameter] public IReadOnlyDictionary<string, string> Tokens { get; set; } = new Dictionary<string, string>();
+
+    [Parameter] public IReadOnlyDictionary<string, string> DarkTokens { get; set; } = new Dictionary<string, string>();
+
+    private string? Css => ThemeCss.Build(Tokens, DarkTokens);
+}

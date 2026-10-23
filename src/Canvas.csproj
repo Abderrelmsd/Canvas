@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <RepositoryUrl>https://github.com/Abderrelmsd/Canvas</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/Abderrelmsd/Canvas</PackageProjectUrl>
+    <PackageId>Canvas</PackageId>
+    <Description>Shared Blazor UI: design tokens (themeable per brand and tenant, light and dark), accessible components (icon, button, field, badge, alert, dynamic form) and RTL-safe styles.</Description>
+    <RootNamespace>Canvas</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.13" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Canvas.Tests" />
+  </ItemGroup>
+</Project>
