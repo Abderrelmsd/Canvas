@@ -5,10 +5,10 @@ Shared Blazor UI: design tokens, accessible components and RTL-safe styles.
 ## Install
 
 ```bash
-dotnet add package Canvas
+dotnet add package abderrelmsd.Canvas
 ```
 
-Requires .NET 10. Packages are published to GitHub Packages, so the feed needs signing in: set `GITHUB_USER` and `GITHUB_TOKEN` (a personal access token with `read:packages`) and use the `nuget.config` in this repository as a template. It is a Razor class library for Blazor.
+Requires .NET 10. It is a Razor class library for Blazor.
 
 ## Quick start
 

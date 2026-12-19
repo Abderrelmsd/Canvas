@@ -2,7 +2,7 @@
   <PropertyGroup>
     <RepositoryUrl>https://github.com/Abderrelmsd/Canvas</RepositoryUrl>
     <PackageProjectUrl>https://github.com/Abderrelmsd/Canvas</PackageProjectUrl>
-    <PackageId>Canvas</PackageId>
+    <PackageId>abderrelmsd.Canvas</PackageId>
     <Description>Shared Blazor UI: design tokens (themeable per brand and tenant, light and dark), accessible components (icon, button, field, badge, alert, dynamic form) and RTL-safe styles.</Description>
     <PackageTags>dotnet;csharp;blazor;design-system;ui-components;accessibility;rtl</PackageTags>
     <RootNamespace>Canvas</RootNamespace>
