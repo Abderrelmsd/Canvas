@@ -8,7 +8,7 @@ Shared Blazor UI: design tokens, accessible components and RTL-safe styles.
 dotnet add package Abderrelmsd.Canvas
 ```
 
-Requires .NET 10. It is a Razor class library for Blazor.
+Requires .NET 11. It is a Razor class library for Blazor.
 
 ## Quick start
 
